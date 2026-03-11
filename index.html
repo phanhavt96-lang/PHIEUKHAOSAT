@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Khảo sát năng lực tự học</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .survey-card { transition: all 0.3s ease; }
+        .hidden { display: none; }
+        table { border-collapse: collapse; width: 100%; }
+        th, td { border: 1px solid #e2e8f0; padding: 12px; text-align: center; }
+        th { background-color: #f1f5f9; }
+        .header-bg { background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); }
+    </style>
+</head>
+<body class="min-h-screen pb-12">
+
+    <!-- Header -->
+    <header class="header-bg text-white py-8 px-4 mb-8 shadow-lg">
+        <div class="max-w-4xl mx-auto flex justify-between items-center">
+            <div>
+                <h1 class="text-2xl md:text-3xl font-bold uppercase tracking-tight">Khảo sát năng lực tự học</h1>
+                <p class="mt-2 text-blue-100 italic">Sau khi sử dụng các phiếu bài tập tương tác có hỗ trợ AI</p>
+            </div>
+            <button onclick="openAdminModal()" class="bg-white/10 hover:bg-white/20 p-2 rounded-full transition-colors" title="Dành cho Giáo viên">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4">
+        <!-- Student Info Section -->
+        <div id="info-section" class="bg-white p-8 rounded-2xl shadow-sm survey-card">
+            <h2 class="text-xl font-semibold mb-6 text-slate-800 border-b pb-4">Thông tin học sinh</h2>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Họ và tên học sinh</label>
+                    <input type="text" id="student-name" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="Nhập tên của bạn...">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Lớp</label>
+                    <input type="text" id="student-class" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="Ví dụ: 11A9">
+                </div>
+                <button onclick="startSurvey()" class="w-full mt-6 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl shadow-md transition-all">
+                    Bắt đầu khảo sát
+                </button>
+            </div>
+        </div>
+
+        <!-- Survey Questions Section -->
+        <div id="survey-section" class="hidden bg-white p-8 rounded-2xl shadow-sm survey-card">
+            <div class="flex justify-between items-center mb-6">
+                <span id="step-indicator" class="text-sm font-bold text-blue-600 bg-blue-50 px-3 py-1 rounded-full uppercase tracking-wider">Câu 1/3</span>
+                <div class="flex-1 mx-4 h-2 bg-slate-100 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="h-full bg-blue-500 transition-all duration-300" style="width: 33%"></div>
+                </div>
+            </div>
+
+            <div id="question-container" class="space-y-8">
+                <!-- Question content will be injected here -->
+            </div>
+
+            <div class="flex justify-between mt-10 pt-6 border-t border-slate-100">
+                <button id="btn-prev" onclick="prevStep()" class="hidden px-6 py-2.5 text-slate-600 font-medium hover:bg-slate-50 rounded-lg transition-colors">
+                    &larr; Câu sau
+                </button>
+                <div class="flex-1"></div>
+                <button id="btn-next" onclick="nextStep()" class="px-8 py-2.5 bg-blue-600 text-white font-bold rounded-lg shadow-sm hover:bg-blue-700 transition-all">
+                    Câu tiếp &rarr;
+                </button>
+                <button id="btn-submit" onclick="submitSurvey()" class="hidden px-8 py-2.5 bg-green-600 text-white font-bold rounded-lg shadow-sm hover:bg-green-700 transition-all">
+                    Nộp phiếu khảo sát
+                </button>
+            </div>
+        </div>
+
+        <!-- Success Message -->
+        <div id="success-section" class="hidden text-center bg-white p-12 rounded-2xl shadow-sm">
+            <div class="mb-6 flex justify-center">
+                <div class="bg-green-100 p-4 rounded-full">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                    </svg>
+                </div>
+            </div>
+            <h2 class="text-3xl font-bold text-slate-800 mb-2">Cảm ơn bạn!</h2>
+            <p class="text-slate-600 mb-8">Phiếu khảo sát của bạn đã được gửi thành công đến giáo viên.</p>
+            <button onclick="location.reload()" class="text-blue-600 font-semibold hover:underline">Thực hiện phiếu mới</button>
+        </div>
+    </main>
+
+    <!-- Admin Modal -->
+    <div id="admin-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm hidden flex items-center justify-center z-50 p-4">
+        <div class="bg-white w-full max-w-6xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <!-- Login Overlay -->
+            <div id="admin-login" class="p-12 text-center">
+                <h3 class="text-2xl font-bold mb-6">Xác thực Giáo viên</h3>
+                <input type="password" id="admin-pass" class="w-full max-w-xs px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 focus:outline-none mb-4" placeholder="Nhập mật khẩu...">
+                <div class="flex justify-center gap-3">
+                    <button onclick="closeAdminModal()" class="px-6 py-2.5 text-slate-500 hover:bg-slate-50 rounded-lg">Hủy</button>
+                    <button onclick="checkAdminPass()" class="px-8 py-2.5 bg-blue-600 text-white font-bold rounded-lg shadow-sm hover:bg-blue-700">Đăng nhập</button>
+                </div>
+            </div>
+
+            <!-- Admin Content -->
+            <div id="admin-content" class="hidden flex flex-col h-full overflow-hidden">
+                <div class="p-6 border-b flex justify-between items-center bg-slate-50">
+                    <h3 class="text-xl font-bold text-slate-800">Bảng Tổng Hợp Kết Quả</h3>
+                    <div class="flex gap-2">
+                        <button onclick="downloadCSV()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm font-bold flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                            </svg> Tải file .CSV
+                        </button>
+                        <button onclick="closeAdminModal()" class="text-slate-400 hover:text-slate-600">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="p-6 overflow-auto bg-white">
+                    <div class="mb-4 text-sm text-slate-500 font-medium">
+                        Dựa trên khảo sát năng lực tự học của học sinh lớp <span id="display-class" class="text-blue-600">11A9</span> (<span id="total-count" class="font-bold">0</span> học sinh)
+                    </div>
+                    <table class="text-sm">
+                        <thead>
+                            <tr>
+                                <th class="bg-slate-100">Nội dung khảo sát</th>
+                                <th class="bg-green-50 text-green-700">Thường xuyên (Tốt)</th>
+                                <th class="bg-yellow-50 text-yellow-700">Đôi khi (Khá)</th>
+                                <th class="bg-red-50 text-red-700">Không (Không tốt)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="summary-body">
+                            <!-- Rows injected by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDocs, collection, onSnapshot, query, addDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Firebase Configuration
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-survey-app';
+
+        let user = null;
+        let responses = [];
+        let currentStep = 0;
+
+        const questions = [
+            { id: "q1", text: "Tích cực tham gia các hoạt động học tập" },
+            { id: "q2", text: "Chủ động tìm hiểu kiến thức" },
+            { id: "q3", text: "Vận dụng kiến thức vào giải quyết vấn đề thực tiễn" }
+        ];
+
+        const scales = [
+            { val: 3, label: "Thường xuyên (Tốt)" },
+            { val: 2, label: "Đôi khi (Khá)" },
+            { val: 1, label: "Không (Không tốt)" }
+        ];
+
+        let studentData = {
+            name: "",
+            class: "",
+            answers: {}
+        };
+
+        // --- AUTHENTICATION ---
+        const initAuth = async () => {
+            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                await signInWithCustomToken(auth, __initial_auth_token);
+            } else {
+                await signInAnonymously(auth);
+            }
+        };
+
+        initAuth();
+
+        onAuthStateChanged(auth, (u) => {
+            user = u;
+            if (user) {
+                // Start listening to results for admin
+                fetchResults();
+            }
+        });
+
+        // --- SURVEY LOGIC ---
+        window.startSurvey = () => {
+            const name = document.getElementById('student-name').value;
+            const className = document.getElementById('student-class').value;
+            
+            if (!name || !className) {
+                alert("Vui lòng nhập đầy đủ tên và lớp!");
+                return;
+            }
+
+            studentData.name = name;
+            studentData.class = className;
+
+            document.getElementById('info-section').classList.add('hidden');
+            document.getElementById('survey-section').classList.remove('hidden');
+            renderQuestion();
+        };
+
+        window.renderQuestion = () => {
+            const q = questions[currentStep];
+            const container = document.getElementById('question-container');
+            
+            container.innerHTML = `
+                <div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-8 leading-relaxed">${q.text}</h3>
+                    
+                    <div class="bg-blue-50/50 p-6 rounded-xl border border-blue-100 max-w-2xl mx-auto">
+                        <div class="space-y-4">
+                            ${scales.map(s => `
+                                <label class="flex items-center p-4 bg-white border border-slate-200 rounded-lg cursor-pointer hover:border-blue-400 transition-colors shadow-sm">
+                                    <input type="radio" name="ans_${q.id}" value="${s.val}" class="w-5 h-5 text-blue-600 focus:ring-blue-500" 
+                                        ${studentData.answers[q.id] == s.val ? 'checked' : ''} 
+                                        onchange="saveAnswer('${q.id}', ${s.val})">
+                                    <span class="ml-4 text-slate-700 font-medium text-lg">${s.label}</span>
+                                </label>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            updateNavButtons();
+        };
+
+        window.saveAnswer = (qid, val) => {
+            studentData.answers[qid] = val;
+        };
+
+        window.updateNavButtons = () => {
+            document.getElementById('step-indicator').innerText = `Câu ${currentStep + 1}/${questions.length}`;
+            document.getElementById('progress-bar').style.width = `${((currentStep + 1) / questions.length) * 100}%`;
+
+            document.getElementById('btn-prev').classList.toggle('hidden', currentStep === 0);
+            document.getElementById('btn-next').classList.toggle('hidden', currentStep === questions.length - 1);
+            document.getElementById('btn-submit').classList.toggle('hidden', currentStep !== questions.length - 1);
+        };
+
+        window.nextStep = () => {
+            const q = questions[currentStep];
+            if (!studentData.answers[q.id]) {
+                alert("Vui lòng chọn một mức độ đánh giá.");
+                return;
+            }
+            currentStep++;
+            renderQuestion();
+        };
+
+        window.prevStep = () => {
+            currentStep--;
+            renderQuestion();
+        };
+
+        window.submitSurvey = async () => {
+            const q = questions[currentStep];
+            if (!studentData.answers[q.id]) {
+                alert("Vui lòng chọn một mức độ đánh giá.");
+                return;
+            }
+
+            if (!user) {
+                alert("Lỗi xác thực hệ thống. Vui lòng thử lại.");
+                return;
+            }
+
+            try {
+                const docRef = collection(db, 'artifacts', appId, 'public', 'data', 'responses');
+                await addDoc(docRef, {
+                    student: studentData.name,
+                    class: studentData.class,
+                    answers: studentData.answers,
+                    timestamp: new Date().toISOString()
+                });
+
+                document.getElementById('survey-section').classList.add('hidden');
+                document.getElementById('success-section').classList.remove('hidden');
+            } catch (err) {
+                console.error(err);
+                alert("Không thể gửi phiếu khảo sát. Lỗi kết nối.");
+            }
+        };
+
+        // --- ADMIN LOGIC ---
+        window.openAdminModal = () => {
+            document.getElementById('admin-modal').classList.remove('hidden');
+            document.getElementById('admin-login').classList.remove('hidden');
+            document.getElementById('admin-content').classList.add('hidden');
+        };
+
+        window.closeAdminModal = () => {
+            document.getElementById('admin-modal').classList.add('hidden');
+        };
+
+        window.checkAdminPass = () => {
+            const pass = document.getElementById('admin-pass').value;
+            if (pass === '123gv') {
+                document.getElementById('admin-login').classList.add('hidden');
+                document.getElementById('admin-content').classList.remove('hidden');
+                updateSummaryTable();
+            } else {
+                alert("Mật khẩu không đúng!");
+            }
+        };
+
+        const fetchResults = () => {
+            const q = query(collection(db, 'artifacts', appId, 'public', 'data', 'responses'));
+            onSnapshot(q, (snapshot) => {
+                responses = [];
+                snapshot.forEach(doc => responses.push(doc.data()));
+                updateSummaryTable();
+            }, (error) => console.error(error));
+        };
+
+        window.updateSummaryTable = () => {
+            const summaryBody = document.getElementById('summary-body');
+            document.getElementById('total-count').innerText = responses.length;
+            
+            // Assume the first response's class or default
+            if (responses.length > 0) {
+                document.getElementById('display-class').innerText = responses[0].class;
+            }
+
+            let html = '';
+            questions.forEach(q => {
+                const stats = {
+                    tốt: 0,
+                    khá: 0,
+                    không: 0
+                };
+
+                responses.forEach(r => {
+                    const ans = r.answers[q.id];
+                    if (ans) {
+                        if (ans === 3) stats.tốt++;
+                        if (ans === 2) stats.khá++;
+                        if (ans === 1) stats.không++;
+                    }
+                });
+
+                html += `
+                    <tr>
+                        <td class="text-left font-medium text-slate-700">${q.text}</td>
+                        <td class="font-bold text-green-600">${stats.tốt}</td>
+                        <td class="font-bold text-yellow-600">${stats.khá}</td>
+                        <td class="font-bold text-red-600">${stats.không}</td>
+                    </tr>
+                `;
+            });
+
+            summaryBody.innerHTML = html;
+        };
+
+        window.downloadCSV = () => {
+            if (responses.length === 0) return alert("Không có dữ liệu để tải!");
+            
+            let csv = "Họ tên,Lớp,Câu hỏi,Đánh giá (3:Tốt; 2:Khá; 1:Không)\n";
+            responses.forEach(r => {
+                questions.forEach(q => {
+                    csv += `${r.student},${r.class},"${q.text}",${r.answers[q.id] || ''}\n`;
+                });
+            });
+
+            const blob = new Blob([new Uint8Array([0xEF, 0xBB, 0xBF]), csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.setAttribute("download", `Ket_Qua_Khao_Sat_${new Date().toLocaleDateString()}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        };
+    </script>
+</body>
+</html>
